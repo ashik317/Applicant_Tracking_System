@@ -36,6 +36,8 @@ ALLOWED_HOSTS = config("DJANGO_ALLOWED_HOSTS", default="*", cast=Csv())
 CSRF_TRUSTED_ORIGINS = config("DJANGO_CSRF_TRUSTED_ORIGINS", default="", cast=Csv())
 # Browser frontends allowed to call the API, such as http://localhost:3000
 CORS_ALLOWED_ORIGINS = config("DJANGO_CORS_ALLOWED_ORIGINS", default="", cast=Csv())
+# NEW: your Vercel site (main link and preview links), e.g. https://ats-frontend-xxxx.vercel.app
+CORS_ALLOWED_ORIGIN_REGEXES = [r"^https://ats-frontend[a-z0-9-]*\.vercel\.app$"]
 
 # Behind Render's proxy: trust its header so links are https://
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
@@ -330,4 +332,3 @@ SPECTACULAR_SETTINGS = {
         }
     },
 }
-
