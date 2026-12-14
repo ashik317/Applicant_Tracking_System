@@ -1,15 +1,32 @@
-version: "3.9"
+x-app: &app
+  build: .
+  image: applicant-tracking-system
+  env_file: .env
+  environment: &app-environment
+    DJANGO_ENV: docker
+    POSTGRES_HOST: postgres
+    POSTGRES_PORT: 5432
+    REDIS_URL: redis://redis:6379/0
+    REDIS_CACHE_URL: redis://redis:6379/1
+  volumes:
+    - .:/app
+
 services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: johnwick
-      POSTGRES_DB: job_db
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-job_db}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
       - "5435:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   redis:
     image: redis:7-alpine
@@ -17,25 +34,54 @@ services:
       - redis_data:/data
     ports:
       - "6377:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   web:
-    build: .
-    command: ["/app/entrypoint.sh"]
-    env_file: .env
-    environment:
-      DJANGO_ENV: docker
-      POSTGRES_HOST: postgres
-      POSTGRES_PORT: 5432
-      REDIS_URL: redis://redis:6379/0
-      REDIS_CACHE_URL: redis://redis:6379/1
-      DJANGO_ALLOWED_HOSTS: "*"
-    volumes:
-      - .:/app
+    <<: *app
+    command: >
+      sh -c "python manage.py migrate --noinput
+      && python manage.py collectstatic --noinput
+      && gunicorn Applicant_Tracking_System.wsgi:application --bind 0.0.0.0:8000 --workers 3 --reload"
     ports:
       - "8000:8000"
     depends_on:
-      - postgres
-      - redis
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('localhost', 8000), 3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  # These wait for web, which runs the migrations.
+  worker:
+    <<: *app
+    command: celery -A Applicant_Tracking_System worker --loglevel=info --events
+    depends_on:
+      web: {condition: service_healthy}
+
+  # Run exactly one beat, or scheduled tasks run more than once.
+  beat:
+    <<: *app
+    command: celery -A Applicant_Tracking_System beat --loglevel=info --schedule=/tmp/celerybeat-schedule
+    depends_on:
+      web: {condition: service_healthy}
+
+  flower:
+    <<: *app
+    command: celery -A Applicant_Tracking_System flower --port=5555
+    environment:
+      <<: *app-environment
+      FLOWER_BASIC_AUTH: ${FLOWER_BASIC_AUTH:?Set FLOWER_BASIC_AUTH in .env}
+    ports:
+      - "5555:5555"
+    depends_on:
+      redis: {condition: service_healthy}
 
 volumes:
   postgres_data:

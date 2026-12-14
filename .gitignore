@@ -32,6 +32,7 @@ staticfiles/
 
 # Ignore Django media/uploads
 media/
+private_media/
 
 # Ignore Docker temporary files
 *.pid

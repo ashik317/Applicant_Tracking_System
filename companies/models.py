@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
 
@@ -10,9 +11,20 @@ from common.enums import (
     LegalStatusChoices,
     DocumentTypeChoices
 )
+from common.permissions import is_admin, is_recruiter
 from common.models import CreatedAtUpdatedAtBaseModel
 from django.core.exceptions import ValidationError
 
+
+
+class CompanyQuerySet(models.QuerySet):
+    def managed_by(self, user):
+        """Companies whose hiring data this user may see and change."""
+        if is_admin(user):
+            return self.all()
+        if is_recruiter(user):
+            return self.filter(pk__in=user.member_companies.values("pk"))
+        return self.none()
 
 
 class Company(CreatedAtUpdatedAtBaseModel):
@@ -32,7 +44,7 @@ class Company(CreatedAtUpdatedAtBaseModel):
     website_url = models.URLField(null=True, blank=True)
     location = models.CharField(max_length=255, null=True, blank=True)
     contact_email = models.EmailField(null=True, blank=True)
-    contact_phone = models.PositiveIntegerField(null=True, blank=True, default=0)
+    contact_phone = models.CharField(max_length=20, null=True, blank=True)
     hiring_status = models.CharField(
         max_length=20,
         choices=HiringStatusChoices.choices,
@@ -59,21 +71,27 @@ class Company(CreatedAtUpdatedAtBaseModel):
     facebook_url = models.URLField(blank=True, null=True)
     instagram_url = models.URLField(blank=True, null=True)
     youtube_url = models.URLField(blank=True, null=True)
-    tax_id = models.PositiveIntegerField(blank=True, null=True, default=0)
-    registration_number = models.PositiveIntegerField(blank=True, null=True, default=0)
+    tax_id = models.CharField(max_length=50, blank=True, null=True)
+    registration_number = models.CharField(max_length=50, blank=True, null=True)
     legal_status = models.CharField(
         max_length=20,
         choices=LegalStatusChoices.choices,
         default=LegalStatusChoices.LLC,
     )
 
-    def clean(self):
-        if self.contact_phone and isinstance(self.contact_phone, str) and self.contact_phone.strip()=="":
-            raise ValidationError({'contact_phone': 'Cannot be an empty string.'})
-        if self.registration_number and isinstance(self.registration_number, str) and self.registration_number.strip()=="":
-            raise ValidationError({'registration_number': 'Cannot be an empty string.'})
-        if self.tax_id and isinstance(self.tax_id, str) and self.tax_id.strip()=="":
-            raise ValidationError({'tax_id': 'Cannot be an empty string.'})
+    members = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        related_name="member_companies",
+        blank=True,
+        help_text="Recruiters who manage this company.",
+    )
+
+    objects = CompanyQuerySet.as_manager()
+
+    def is_managed_by(self, user):
+        if is_admin(user):
+            return True
+        return is_recruiter(user) and self.members.filter(pk=user.pk).exists()
 
     def __str__(self):
         return f'{self.company_name}'

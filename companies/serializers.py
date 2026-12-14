@@ -1,20 +1,26 @@
+from django.contrib.auth import get_user_model
 from rest_framework import serializers
-from common.enums import BenefitsOfferedChoices
+from common.enums import BenefitsOfferedChoices, UserRoleChoices
 from common.serializers import CommonUserSerializer
+from companies.fields import ManagedCompanyField
 from companies.models import Company, Department, CompanyLocation, CompanyDocument
 
 
 class DepartmentSerializer(serializers.ModelSerializer):
+    company = ManagedCompanyField()
+
     class Meta:
         model = Department
         fields = [
             "id",
             "company",
             "name",
-            "department",
+            "description",
         ]
 
 class CompanyLocationSerializer(serializers.ModelSerializer):
+    company = ManagedCompanyField()
+
     class Meta:
         model = CompanyLocation
         fields = [
@@ -27,7 +33,7 @@ class CompanyLocationSerializer(serializers.ModelSerializer):
         ]
 
 class CompanyDocumentSerializer(serializers.ModelSerializer):
-    document = serializers.FileField(required=False)
+    company = ManagedCompanyField()
     created_by = CommonUserSerializer(read_only=True)
     updated_by = CommonUserSerializer(read_only=True)
     class Meta:
@@ -95,3 +101,16 @@ class CompanySerializer(serializers.ModelSerializer):
             "created_by",
             "updated_by",
         ]
+
+
+class CompanyMemberSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+    def validate_email(self, value):
+        user = get_user_model().objects.filter(
+            email__iexact=value, user_type=UserRoleChoices.RECRUITER, is_active=True
+        ).first()
+        if user is None:
+            raise serializers.ValidationError("No active recruiter has this email.")
+        self.user = user
+        return value

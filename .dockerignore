@@ -1,0 +1,9 @@
+.git
+.idea
+.env
+.venv
+venv
+**/__pycache__
+media
+private_media
+staticfiles

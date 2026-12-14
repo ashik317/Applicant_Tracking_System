@@ -1,3 +1,1 @@
-from django.db import models
-
-# Create your models here.
+# Reports are computed from the other apps; nothing is stored here.

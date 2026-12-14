@@ -26,6 +26,7 @@ class UserManager(BaseUserManager):
         extra_fields.setdefault('is_staff', True)
         extra_fields.setdefault('is_superuser', True)
         extra_fields.setdefault('is_active', True)
+        extra_fields.setdefault('user_type', UserRoleChoices.ADMIN)
 
         if extra_fields.get("is_staff") is not True:
             raise ValueError("Superuser must have is_staff=True.")
@@ -52,6 +53,14 @@ class User(AbstractBaseUser, PermissionsMixin, CreatedAtUpdatedAtBaseModel):
         editable=False,
         verbose_name=_("Nid No."),
         help_text=_("National ID No. Example: YYYYXXXXXXXXXXXXX")
+    )
+    google_id = models.CharField(
+        max_length=255,
+        unique=True,
+        null=True,
+        blank=True,
+        editable=False,
+        verbose_name=_("Google account ID"),
     )
     is_staff = models.BooleanField(
         _("staff status"),

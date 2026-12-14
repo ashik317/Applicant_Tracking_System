@@ -5,9 +5,10 @@ from django.db import models
 from autoslug import AutoSlugField
 from django.conf import settings
 
+from common.middleware import get_request_ip
+
 
 logger = logging.getLogger(__name__)
-USER_IP_ADDRESS = ""
 
 class CreatedAtUpdatedAtBaseModel(models.Model):
     alias = models.UUIDField(
@@ -20,7 +21,7 @@ class CreatedAtUpdatedAtBaseModel(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
         null=True,
         blank=True,
         related_name="created_%(class)s_set",
@@ -28,7 +29,7 @@ class CreatedAtUpdatedAtBaseModel(models.Model):
     )
     updated_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
         null=True,
         blank=True,
         related_name="updated_%(class)s_set",
@@ -53,7 +54,9 @@ class CreatedAtUpdatedAtBaseModel(models.Model):
 
     def save(self, *args, **kwargs):
         self.full_clean()
-        self.user_ip = USER_IP_ADDRESS
+        ip = get_request_ip()
+        if ip:
+            self.user_ip = ip
         super().save(*args, **kwargs)
 
 class NameSlugDescriptionBaseModel(CreatedAtUpdatedAtBaseModel):

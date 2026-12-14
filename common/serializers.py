@@ -8,6 +8,7 @@ class CommonUserSerializer(serializers.ModelSerializer):
         model = User
         fields = [
             "id",
+            "alias",
             "email",
             "phone",
             "title",

@@ -67,3 +67,77 @@ class DocumentTypeChoices(models.TextChoices):
     TERMS_AND_CONDITIONS = 'terms_and_conditions', _('Terms and Conditions')
     OTHER = 'other', _('Other')
     PRIVACY = 'privacy', _('Privacy')
+
+class EmploymentTypeChoices(models.TextChoices):
+    FULL_TIME = 'full_time', _('Full-time')
+    PART_TIME = 'part_time', _('Part-time')
+    CONTRACT = 'contract', _('Contract')
+    INTERNSHIP = 'internship', _('Internship')
+    TEMPORARY = 'temporary', _('Temporary')
+
+class ExperienceLevelChoices(models.TextChoices):
+    ENTRY = 'entry', _('Entry')
+    MID = 'mid', _('Mid')
+    SENIOR = 'senior', _('Senior')
+    LEAD = 'lead', _('Lead')
+    EXECUTIVE = 'executive', _('Executive')
+
+class JobStatusChoices(models.TextChoices):
+    DRAFT = 'draft', _('Draft')
+    OPEN = 'open', _('Open')
+    PAUSED = 'paused', _('Paused')
+    CLOSED = 'closed', _('Closed')
+
+class StageTypeChoices(models.TextChoices):
+    APPLIED = 'applied', _('Applied')
+    SCREENING = 'screening', _('Screening')
+    INTERVIEW = 'interview', _('Interview')
+    OFFER = 'offer', _('Offer')
+    HIRED = 'hired', _('Hired')
+
+class ApplicationStatusChoices(models.TextChoices):
+    ACTIVE = 'active', _('Active')
+    HIRED = 'hired', _('Hired')
+    REJECTED = 'rejected', _('Rejected')
+    WITHDRAWN = 'withdrawn', _('Withdrawn')
+
+class ApplicationSourceChoices(models.TextChoices):
+    PORTAL = 'portal', _('Job Portal')
+    LINKEDIN = 'linkedin', _('LinkedIn')
+    REFERRAL = 'referral', _('Referral')
+    COMPANY_SITE = 'company_site', _('Company Website')
+    OTHER = 'other', _('Other')
+
+class FileTypeChoices(models.TextChoices):
+    RESUME = 'resume', _('Resume')
+    COVER_LETTER = 'cover_letter', _('Cover Letter')
+    PORTFOLIO = 'portfolio', _('Portfolio')
+    CERTIFICATE = 'certificate', _('Certificate')
+    OTHER = 'other', _('Other')
+
+class InterviewTypeChoices(models.TextChoices):
+    PHONE = 'phone', _('Phone')
+    VIDEO = 'video', _('Video')
+    ON_SITE = 'on_site', _('On-site')
+    TECHNICAL = 'technical', _('Technical')
+
+class InterviewStatusChoices(models.TextChoices):
+    SCHEDULED = 'scheduled', _('Scheduled')
+    COMPLETED = 'completed', _('Completed')
+    CANCELLED = 'cancelled', _('Cancelled')
+    NO_SHOW = 'no_show', _('No Show')
+
+class RecommendationChoices(models.TextChoices):
+    STRONG_NO = 'strong_no', _('Strong No')
+    NO = 'no', _('No')
+    YES = 'yes', _('Yes')
+    STRONG_YES = 'strong_yes', _('Strong Yes')
+
+class NotificationTypeChoices(models.TextChoices):
+    APPLICATION_RECEIVED = 'application_received', _('Application Received')
+    APPLICATION_UPDATED = 'application_updated', _('Application Updated')
+    APPLICATION_WITHDRAWN = 'application_withdrawn', _('Application Withdrawn')
+    INTERVIEW_SCHEDULED = 'interview_scheduled', _('Interview Scheduled')
+    INTERVIEW_UPDATED = 'interview_updated', _('Interview Updated')
+    INTERVIEW_CANCELLED = 'interview_cancelled', _('Interview Cancelled')
+    INTERVIEW_REMINDER = 'interview_reminder', _('Interview Reminder')
